@@ -1,0 +1,12 @@
+# Compact Subagent Handoff Package (v3.0)
+# Pass authoritative artifacts and decisions — NEVER dump raw chat history into the next worker.
+
+objective: "<Specific bounded task for the receiving worker>"
+artifact_ref: "<commit SHA, diff path, or file range>"
+criteria_ref: "harnesses/templates/CONTRACT.yaml"
+known_limitations:
+  - "<External service or fixture unavailable in this environment>"
+requested_output:
+  - "Verdict for each acceptance criterion (pass | fail | unverified)"
+  - "Evidence references (file paths, exit codes, log_ref)"
+  - "Remaining unverified behavior"

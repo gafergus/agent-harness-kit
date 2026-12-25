@@ -1,0 +1,29 @@
+# Machine-Readable Task Contract (v3.0)
+# Rule: Separate immutable requirements from mutable working hypotheses.
+# If a proposed solution requires changing `requirements` or `constraints`, STOP and escalate.
+
+objective: "<Clear, testable behavioral outcome>"
+
+constraints:
+  - "Preserve public APIs and existing regression tests."
+  - "Do not alter database schemas or Tier-2 external boundaries without an Approval Packet."
+
+acceptance:
+  - "Reproduce the failure before modifying production code."
+  - "Reproduction passes after the fix."
+  - "Zero-model replay and regression gates pass on the exact verified_commit_sha."
+  - "Final diff contains only changes necessary for this contract."
+
+working_hypotheses:
+  - id: H1
+    statement: "<Current hypothesis for root cause>"
+    status: open   # open | confirmed | rejected
+    evidence: ""
+
+terminal_states:
+  # Never report incomplete work as finished; always emit one of these 4 outcomes:
+  allowed: [SUCCESS, BLOCKED, BUDGET_EXHAUSTED, STALLED]
+
+delivery:
+  artifact: "PR / diff + structured evidence bundle"
+  verified_commit_sha: ""

@@ -1,0 +1,15 @@
+# Targeted Partial Rejection Return (v3.0)
+# Return ONLY the failing unit while locking already-verified components from unintended rewrites.
+
+unit: "<e.g., authentication-documentation>"
+verdict: rejected
+reason: "<Exact mismatch between artifact and contract>"
+evidence:
+  - "<path/to/failing/artifact#L10-L25>"
+  - "<path/to/verified/implementation#L40-L65>"
+scope:
+  preserve:
+    - "<Verified code patch and passing regression test>"
+  modify:
+    - "<Correct only the failing unit; re-verify assembled boundaries afterward>"
+upstream_assumption_invalidated: false

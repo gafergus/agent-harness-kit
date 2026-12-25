@@ -1,0 +1,20 @@
+# Durable Task State (v3.0)
+# Distinct from: Context (current prompt), Memory (cross-task knowledge w/ TTL), Event History (append-only logs).
+# Ownership: Coordinator owns this file; workers return proposed updates via HANDOFF_PACKAGE.yaml.
+
+phase: investigate   # investigate | reproduce | implement | verify | deliver
+verified_commit_sha: ""
+
+confirmed:
+  - "<Fact verified by direct tool output or test run>"
+
+rejected:
+  # Crucial: prevents restarting an investigation from re-trying dead ends after compaction or crash.
+  - hypothesis: "<Plausible idea that was disproven>"
+    evidence: "<Exact command/test output that ruled it out>"
+
+next:
+  - "<Single concrete next step>"
+
+unverified:
+  - "<Dependent behavior not yet checked>"

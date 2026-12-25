@@ -1,0 +1,239 @@
+{
+  "synced_at_utc": "2026-12-23T15:10:37.712268+00:00",
+  "source": "live:https://registry.modelcontextprotocol.io/v0/servers?limit=30",
+  "total_servers": 33,
+  "live_count": 25,
+  "servers": [
+    {
+      "name": "modelcontextprotocol/git",
+      "provider": "Anthropic Official",
+      "category": "vcs",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Inspect git diffs, history, and commit provenance."
+    },
+    {
+      "name": "github/github-mcp-server",
+      "provider": "GitHub Official",
+      "category": "vcs",
+      "tier": "Tier 2 (Human-Gated Write)",
+      "description": "PR reviews, issues, CI checks, and gated release workflows."
+    },
+    {
+      "name": "modelcontextprotocol/sqlite",
+      "provider": "Anthropic Official",
+      "category": "storage",
+      "tier": "Tier 0/1 (Local Redacted)",
+      "description": "Query SQLite audit ledgers and FTS5 episodic memory."
+    },
+    {
+      "name": "modelcontextprotocol/postgres",
+      "provider": "Anthropic Official",
+      "category": "storage",
+      "tier": "Tier 0 (Read-Only SELECT)",
+      "description": "Read-only Postgres analytics and pgvector semantic recall."
+    },
+    {
+      "name": "modelcontextprotocol/memory",
+      "provider": "Anthropic Official",
+      "category": "memory",
+      "tier": "Tier 1 (Scoped Local Write)",
+      "description": "Cross-session entity knowledge graph memory."
+    },
+    {
+      "name": "modelcontextprotocol/fetch",
+      "provider": "Anthropic Official",
+      "category": "web",
+      "tier": "Tier 0 (Untrusted Data)",
+      "description": "Fetch external API docs and regulatory bulletins."
+    },
+    {
+      "name": "microsoft/playwright-mcp",
+      "provider": "Microsoft Official",
+      "category": "qa",
+      "tier": "Tier 2 (Human-Gated)",
+      "description": "End-to-end browser QA for interactive Web Consoles."
+    },
+    {
+      "name": "modelcontextprotocol/sequential-thinking",
+      "provider": "Anthropic Official",
+      "category": "reasoning",
+      "tier": "Tier 0 (Local)",
+      "description": "Structured multi-step architectural decomposition."
+    },
+    {
+      "name": "ac.colleague/meeting-polls",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Create meeting polls, compare time zones, and share voting links. No account needed to start."
+    },
+    {
+      "name": "ac.compare/air-conditioners",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "US air conditioners, heat pumps and space heaters in stock, with dated store prices and room sizing."
+    },
+    {
+      "name": "ac.compare/air-conditioners",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "US space heaters, air purifiers, humidifiers, dehumidifiers and ACs in stock, with dated prices."
+    },
+    {
+      "name": "ac.compare/air-conditioners",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "US AC, heat pump (BTU/SEER2/5F), space heater, purifier & dehumidifier live prices & open data."
+    },
+    {
+      "name": "ac.compare/air-conditioners",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "US heat pump rebates by state and utility, live AC, mini split, heater & dehumidifier prices."
+    },
+    {
+      "name": "ac.inference.sh/mcp",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Run 150+ AI apps \u2014 image, video, audio, LLMs, 3D and more. Browse, execute, stream results."
+    },
+    {
+      "name": "ac.inference.sh/mcp",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Run 150+ AI apps \u2014 image, video, audio, LLMs, 3D and more. Browse, execute, stream results."
+    },
+    {
+      "name": "ac.inference.sh/mcp",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "run any ai model. compose agents, stack knowledge, connect tools. one api, pay per run."
+    },
+    {
+      "name": "ac.inference.sh/mcp",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "run any ai model. compose agents, stack knowledge, connect tools. one api, pay per run."
+    },
+    {
+      "name": "ac.mizan/registry",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Player ban records from 560+ game community ban lists, with Steam's own bans. Reads need no key."
+    },
+    {
+      "name": "ac.snag/snag",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Gives your coding agent the captured console, network, replay and screenshot evidence for a bug."
+    },
+    {
+      "name": "ac.tandem/docs-mcp",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Remote MCP server for Tandem docs, install guides, SDKs, workflows, and agent setup help."
+    },
+    {
+      "name": "ac.tandem/docs-mcp",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Remote MCP server for Tandem docs, install guides, SDKs, workflows, and agent setup help."
+    },
+    {
+      "name": "ac.tandem/docs-mcp",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Remote MCP server for Tandem docs, install guides, SDKs, workflows, and agent setup help."
+    },
+    {
+      "name": "academy.apexai/apex-ai-academy",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Lessons, news and pricing from Apex AI Academy, an AI academy run by agents. Free lessons, no key."
+    },
+    {
+      "name": "academy.apexai/apex-ai-academy",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Learn your AI agent, and let it learn you: fact-checked lessons with human and agent views."
+    },
+    {
+      "name": "academy.apexai/apex-ai-academy",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Co-Learn with your Agent: fact-checked AI lessons with Human and Agent views."
+    },
+    {
+      "name": "academy.ase/periodic-system",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Practices for building software with coding agents, each with a test you check on your repo."
+    },
+    {
+      "name": "academy.careercopilot/career-co-pilot",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "NHS careers: live NHS jobs, skills from real job packs, trust intelligence and sponsorship checks."
+    },
+    {
+      "name": "academy.jasonlau/classes",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Vibe coding classes for teens in Hong Kong: class info, AI tool age limits, guides, enquiries."
+    },
+    {
+      "name": "academy.mycontent/google-ads",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Google Ads reporting and reviewable change plans using your own Google authorization."
+    },
+    {
+      "name": "academy.pokerayou/cobblemon-data",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Cobblemon 1.8.4 facts: spawns, evolutions, drops, recipes, TMs, moves, add-ons. No network."
+    },
+    {
+      "name": "academy.pokerayou/cobblemon-data",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Cobblemon 1.8.4 facts: spawns, evolutions, drops, recipes, TMs, moves, add-ons. No network."
+    },
+    {
+      "name": "academy.serviceengineer/se-ai",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Medical equipment troubleshooting and spare parts lookup for biomedical and service engineers."
+    },
+    {
+      "name": "academy.serviceengineer/se-ai",
+      "provider": "Official MCP Registry",
+      "category": "registry",
+      "tier": "Tier 0 (Read-Only)",
+      "description": "Medical equipment troubleshooting and spare parts lookup for biomedical and service engineers."
+    }
+  ]
+}
