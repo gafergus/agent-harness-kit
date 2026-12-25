@@ -56,6 +56,17 @@ harness-kit install --target /path/to/your-repo --tier subdir --subdir services/
 
 ---
 
+## 3-Tier Precedence Model (System → User Global → Repo Local → Subdirectory)
+
+| Tier | Google Antigravity / Gemini CLI | Claude Code | OpenAI Codex | Managed By |
+| :--- | :--- | :--- | :--- | :--- |
+| **System / Org** | `/Library/Application Support/GeminiCli/settings.json` *(macOS)* / `/etc/gemini-cli/` *(Linux)* / Workspace Admin | `/Library/Application Support/ClaudeCode/CLAUDE.md` *(macOS)* / `/etc/claude-code/` *(Linux)* | `/etc/codex/config.toml` & `requirements.toml` | IT / MDM (`sudo`) |
+| **1. User Global (`--tier global`)** | `~/.gemini/GEMINI.md`, `~/.gemini/antigravity/{rules,skills,hooks}` | `~/.claude/CLAUDE.md`, `~/.claude/{agents,commands}` | `~/.codex/AGENTS.md` | `harness-kit` |
+| **2. Repo Local (`--tier repo`)** | `<repo>/GEMINI.md`, `.agent/`, `mcp_config.json` | `<repo>/CLAUDE.md`, `.claude/settings.json` *(+ `CLAUDE.local.md`)* | `<repo>/AGENTS.md` *(+ `AGENTS.override.md`)* | `harness-kit` |
+| **3. Subdirectory (`--tier subdir`)** | `<repo>/<subdir>/GEMINI.md` | `<repo>/<subdir>/CLAUDE.md` | `<repo>/<subdir>/AGENTS.md` | `harness-kit` |
+
+---
+
 ## What's Inside v3.0
 
 - **Machine-Readable Task Contracts & State:** `harnesses/templates/CONTRACT.yaml` (immutable requirements vs. mutable working hypotheses + 4 explicit terminal states: `SUCCESS | BLOCKED | BUDGET_EXHAUSTED | STALLED`), `TASK_STATE.yaml` (tracks **rejected hypotheses + evidence** so restarted agents never repeat dead ends), `HANDOFF_PACKAGE.yaml`, and `REJECTION_RETURN.yaml`.
