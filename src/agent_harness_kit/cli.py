@@ -17,9 +17,13 @@ def main() -> None:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_inst = sub.add_parser("install", help="Install or safely merge harness files into a repo or globally.")
+    p_inst = sub.add_parser("install", help="Install or safely merge harness files across Global, Repo, or Subdir tiers.")
     p_inst.add_argument("--tool", choices=["antigravity", "claude-code", "codex", "all"], default="all")
     p_inst.add_argument("--target", type=Path, default=Path("."))
+    p_inst.add_argument("--tier", choices=["global", "repo", "subdir", "layered"], default="repo", help="Precedence tier: global (~), repo (<repo>/), subdir (<repo>/<subdir>/), or layered (repo + all scoped subdirs).")
+    p_inst.add_argument("--subdir", type=str, default=None, help="Custom subdirectory path for --tier subdir (e.g. services/payments).")
+    p_inst.add_argument("--subdir-rule", type=str, default=None, help="Custom invariant rule text for --subdir.")
+    p_inst.add_argument("--personal-override", action="store_true", help="Also scaffold gitignored CLAUDE.local.md / AGENTS.override.md.")
     p_inst.add_argument("--mode", choices=["skip", "merge", "adopt", "overwrite"], default="skip")
     p_inst.add_argument("--global", dest="global_install", action="store_true")
     p_inst.add_argument("--dry-run", action="store_true")
@@ -42,6 +46,10 @@ def main() -> None:
             global_install=args.global_install,
             dry_run=args.dry_run,
             mode=args.mode,
+            tier=args.tier,
+            subdir=args.subdir,
+            subdir_rule=args.subdir_rule,
+            personal_override=args.personal_override,
         )
         print(json.dumps(res, indent=2))
     elif args.command == "adopt":

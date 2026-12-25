@@ -45,6 +45,13 @@ harness-kit compile --repo /path/to/your-repo
 
 # 6. Run the 12-check v3.0 Harness Doctor (including SHA-256 semantic parity):
 harness-kit doctor --repo /path/to/your-repo
+
+# 7. Full 3-Tier Layered Install (Repo Local + src/, evals/, config/ More-Local Subdirs + Personal Overrides):
+harness-kit install --target /path/to/your-repo --tier layered --personal-override
+
+# 8. Target a custom "More Local" subdirectory with its own strict invariant:
+harness-kit install --target /path/to/your-repo --tier subdir --subdir services/payments \
+  --subdir-rule "Never log raw PAN/CVV; require idempotency keys on all charges."
 ```
 
 ---

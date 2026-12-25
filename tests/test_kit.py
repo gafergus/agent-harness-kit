@@ -71,3 +71,28 @@ def test_skip_and_merge_modes_preserve_user_customizations(tmp_path: Path) -> No
     # 3. Second merge is strictly idempotent
     install_harness(tool="claude-code", target=tmp_path, mode="merge")
     assert (tmp_path / "CLAUDE.md").read_text(encoding="utf-8").count("BEGIN:HARNESS-ENGINEERING-V3") == 1
+
+
+def test_layered_and_custom_subdir_tiers(tmp_path: Path) -> None:
+    # Layered installs repo root + src/, evals/, config/ subdirectory harnesses + personal overrides
+    rep = install_harness(tool="all", target=tmp_path, tier="layered", personal_override=True)
+    assert rep["tier"] == "layered"
+    assert (tmp_path / "GEMINI.md").exists()
+    assert (tmp_path / "src/GEMINI.md").exists()
+    assert (tmp_path / "src/CLAUDE.md").exists()
+    assert (tmp_path / "src/AGENTS.md").exists()
+    assert (tmp_path / "evals/CLAUDE.md").exists()
+    assert (tmp_path / "config/AGENTS.md").exists()
+    assert (tmp_path / "CLAUDE.local.md").exists()
+    assert (tmp_path / "AGENTS.override.md").exists()
+
+    # Custom "more local" subdirectory tier
+    sub = install_harness(
+        tool="all",
+        target=tmp_path,
+        tier="subdir",
+        subdir="services/payments",
+        subdir_rule="Require idempotency keys on every charge.",
+    )
+    assert sub["files_installed"] == 3
+    assert "idempotency keys" in (tmp_path / "services/payments/CLAUDE.md").read_text(encoding="utf-8")
