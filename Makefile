@@ -1,4 +1,13 @@
-.PHONY: test
+.PHONY: sync test install-tool build
+
+sync:
+	uv sync
 
 test:
-	.venv/bin/python -m pytest -v
+	uv run pytest -v
+
+install-tool:
+	uv tool install . --force
+
+build:
+	uv build

@@ -1,25 +1,49 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
 
 [project]
 name = "agent-harness-kit"
-version = "1.0.0"
+version = "1.1.0"
 description = "Safe, non-destructive installer, merger, adopter, compiler, and doctor for Production Agent Harnesses (Antigravity/Gemini, Claude Code, OpenAI Codex)."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
-authors = [{name = "Glen Ferguson", email = "glen@ferguson76.com"}]
-dependencies = ["pyyaml>=6.0"]
+license = { text = "MIT" }
+authors = [{ name = "Glen Ferguson", email = "glen@ferguson76.com" }]
+keywords = ["ai-agents", "claude-code", "gemini", "antigravity", "codex", "harness", "mcp"]
+dependencies = [
+  "pyyaml>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/gafergus/agent-harness-kit"
+Repository = "https://github.com/gafergus/agent-harness-kit"
+Issues = "https://github.com/gafergus/agent-harness-kit/issues"
 
 [project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[dependency-groups]
 dev = ["pytest>=8.0"]
 
 [project.scripts]
 harness-kit = "agent_harness_kit.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_harness_kit"]
+artifacts = [
+  "src/agent_harness_kit/assets/**",
+]
 
-[tool.setuptools.package-data]
-agent_harness_kit = ["assets/**/*"]
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

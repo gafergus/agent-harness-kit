@@ -1,13 +1,39 @@
 # Agent Harness Kit (`harness-kit`)
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Install with uv](https://img.shields.io/badge/install-uv_%7C_uvx-5c2d91.svg)](#install-with-uv-recommended)
 [![Tools: Antigravity · Claude Code · Codex](https://img.shields.io/badge/tools-Antigravity_%7C_Claude_Code_%7C_Codex-blueviolet.svg)](#quickstart)
 [![Safe Modes: Skip · Merge · Adopt](https://img.shields.io/badge/safe_install-skip_%7C_merge_%7C_adopt-brightgreen.svg)](#safe-conflict-modes)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-> **One-purpose, zero-bloat CLI to safely add v3.0 Production Agent Harnesses to any existing repository—without ever overwriting, corrupting, or fighting an existing harness.**
+> **One-purpose, zero-bloat CLI to safely add v3.0 Production Agent Harnesses to any existing repository, without ever overwriting, corrupting, or fighting an existing harness.**
 
 Works natively for **Google Antigravity / Gemini CLI (`GEMINI.md`, `.agent/`, `mcp_config.json`)**, **Claude Code (`CLAUDE.md`, `.claude/`)**, and **OpenAI Codex (`AGENTS.md`, `codex_verify.sh`)** from one single source of truth (`config/harness.yaml`).
+
+---
+
+## Install with `uv` (Recommended)
+
+`agent-harness-kit` ships with a PEP 621 `pyproject.toml` configured for instant **`uv`** and **`uvx`** installation (including all bundled `.agent/` and `.claude/` template assets).
+
+```bash
+# Option A: Install globally as a standalone CLI tool with uv (recommended)
+uv tool install git+https://github.com/gafergus/agent-harness-kit.git
+
+# Option B: Run once with zero install via uvx
+uvx --from git+https://github.com/gafergus/agent-harness-kit.git \
+  harness-kit install --target /path/to/your-repo --mode merge --dry-run
+
+# Option C: Add to a uv-managed project
+uv add git+https://github.com/gafergus/agent-harness-kit.git
+
+# Option D: Clone & develop locally with uv
+git clone https://github.com/gafergus/agent-harness-kit.git
+cd agent-harness-kit
+uv sync && uv run pytest -v
+```
+
+*(Classic `pip` also works: `pip install "git+https://github.com/gafergus/agent-harness-kit.git"`.)*
 
 ---
 
@@ -25,9 +51,6 @@ Works natively for **Google Antigravity / Gemini CLI (`GEMINI.md`, `.agent/`, `m
 ## Quickstart
 
 ```bash
-# Install directly from GitHub
-pip install "git+https://github.com/gafergus/agent-harness-kit.git"
-
 # 1. Preview what will be added/merged/skipped (zero writes):
 harness-kit install --target /path/to/your-repo --mode merge --dry-run
 
@@ -56,7 +79,7 @@ harness-kit install --target /path/to/your-repo --tier subdir --subdir services/
 
 ---
 
-## 3-Tier Precedence Model (System → User Global → Repo Local → Subdirectory)
+## 3-Tier Precedence Model (System -> User Global -> Repo Local -> Subdirectory)
 
 | Tier | Google Antigravity / Gemini CLI | Claude Code | OpenAI Codex | Managed By |
 | :--- | :--- | :--- | :--- | :--- |
@@ -78,4 +101,4 @@ harness-kit install --target /path/to/your-repo --tier subdir --subdir services/
 
 ## License
 
-MIT License — Copyright (c) 2026 Glen Ferguson.
+MIT License. Copyright (c) 2026 Glen Ferguson.
