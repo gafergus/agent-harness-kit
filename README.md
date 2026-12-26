@@ -17,20 +17,22 @@ Works natively for **Google Antigravity / Gemini CLI (`GEMINI.md`, `.agent/`, `m
 `agent-harness-kit` ships with a PEP 621 `pyproject.toml` configured for instant **`uv`** and **`uvx`** installation (including all bundled `.agent/` and `.claude/` template assets).
 
 ```bash
-# Option A: Install globally as a standalone CLI tool with uv (recommended)
+# Option A: Clone & sync locally with uv (reproducible via uv.lock)
+git clone https://github.com/gafergus/agent-harness-kit.git
+cd agent-harness-kit
+uv sync
+uv run harness-kit install --target /path/to/your-repo --mode merge --dry-run
+uv run pytest -v
+
+# Option B: Install globally as a standalone CLI tool with uv
 uv tool install git+https://github.com/gafergus/agent-harness-kit.git
 
-# Option B: Run once with zero install via uvx
+# Option C: Run once with zero install via uvx
 uvx --from git+https://github.com/gafergus/agent-harness-kit.git \
   harness-kit install --target /path/to/your-repo --mode merge --dry-run
 
-# Option C: Add to a uv-managed project
+# Option D: Add as a dependency to an existing uv-managed project
 uv add git+https://github.com/gafergus/agent-harness-kit.git
-
-# Option D: Clone & develop locally with uv
-git clone https://github.com/gafergus/agent-harness-kit.git
-cd agent-harness-kit
-uv sync && uv run pytest -v
 ```
 
 *(Classic `pip` also works: `pip install "git+https://github.com/gafergus/agent-harness-kit.git"`.)*
