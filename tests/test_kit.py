@@ -200,3 +200,26 @@ def test_layered_and_custom_subdir_tiers(tmp_path: Path) -> None:
     )
     assert sub["files_installed"] == 3
     assert "idempotency keys" in (tmp_path / "services/payments/CLAUDE.md").read_text(encoding="utf-8")
+
+
+def test_public_library_api_and_eval_gate_hook(tmp_path: Path) -> None:
+    import agent_harness_kit
+
+    assert hasattr(agent_harness_kit, "install_harness")
+    assert hasattr(agent_harness_kit, "run_doctor")
+
+    install_harness(tool="all", target=tmp_path, mode="skip")
+    hook = tmp_path / ".agent/hooks/eval_gate_hook.py"
+    assert hook.is_file()
+
+    # Passes when not in experimental mode
+    ok = subprocess.run([sys.executable, str(hook), str(tmp_path)], capture_output=True, text=True)
+    assert ok.returncode == 0
+
+    # Blocks when experimental mode is active without pre-registered targets.json
+    (tmp_path / ".sci-agent").mkdir()
+    (tmp_path / ".sci-agent/project.json").write_text(json.dumps({"eval_mode": "experimental_12_step"}), encoding="utf-8")
+    blocked = subprocess.run([sys.executable, str(hook), str(tmp_path)], capture_output=True, text=True)
+    assert blocked.returncode == 2
+    assert "targets.json is missing" in blocked.stderr
+
