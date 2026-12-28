@@ -1,5 +1,5 @@
 {
-  "_compiled_from": "config/harness.yaml#ff730228e55f88ea",
+  "_compiled_from": "config/harness.yaml",
   "permissions": {
     "deny": [
       "Read(**/holdout/**)",
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 harnesses/antigravity/.agent/hooks/destructive_and_holdout_guard.py"
+            "command": "python3 .claude/hooks/destructive_and_holdout_guard.py"
           }
         ]
       }
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 harnesses/antigravity/.agent/hooks/pii_log_scanner_hook.py"
+            "command": "python3 .claude/hooks/pii_log_scanner_hook.py"
           }
         ]
       }
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 harnesses/antigravity/.agent/hooks/session_context_injector.py"
+            "command": "python3 .claude/hooks/session_context_injector.py"
           }
         ]
       }
@@ -47,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "make test && make eval-check"
+            "command": "bash .claude/hooks/pre_commit_eval_gate.sh"
           }
         ]
       }

@@ -93,6 +93,11 @@ def _deep_merge_json(existing: Any, incoming: Any) -> Any:
     return existing
 
 
+def _ensure_executable_if_script(dst: Path) -> None:
+    if dst.suffix.lower() == ".sh" and dst.exists():
+        dst.chmod(dst.stat().st_mode | 0o111)
+
+
 def _install_file(
     src: Path,
     dst: Path,
@@ -107,6 +112,7 @@ def _install_file(
         if not dry_run:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
+            _ensure_executable_if_script(dst)
         return
 
     if mode == "skip":
@@ -118,6 +124,7 @@ def _install_file(
         report["overwritten"].append(str(dst))
         if not dry_run:
             shutil.copy2(src, dst)
+            _ensure_executable_if_script(dst)
         return
 
     if mode == "merge":
@@ -300,10 +307,37 @@ def install_harness(
             _copy_item(_ASSETS_ROOT / "harnesses/antigravity/.agent/rules", home / ".gemini/antigravity/rules", mode, dry_run, backup_root, home, report)
             _copy_item(_ASSETS_ROOT / "harnesses/antigravity/.agent/skills", home / ".gemini/antigravity/skills", mode, dry_run, backup_root, home, report)
             _copy_item(_ASSETS_ROOT / "harnesses/antigravity/.agent/hooks", home / ".gemini/antigravity/hooks", mode, dry_run, backup_root, home, report)
+            _copy_item(_ASSETS_ROOT / "harnesses/antigravity/mcp_config.json", home / ".gemini/antigravity/mcp_config.json", mode, dry_run, backup_root, home, report)
         if "claude-code" in tools:
             _copy_item(_ASSETS_ROOT / "harnesses/claude-code/CLAUDE.md", home / ".claude/CLAUDE.md", mode, dry_run, backup_root, home, report)
             _copy_item(_ASSETS_ROOT / "harnesses/claude-code/.claude/commands", home / ".claude/commands", mode, dry_run, backup_root, home, report)
             _copy_item(_ASSETS_ROOT / "harnesses/claude-code/.claude/agents", home / ".claude/agents", mode, dry_run, backup_root, home, report)
+            _copy_item(_ASSETS_ROOT / "harnesses/antigravity/.agent/hooks", home / ".claude/hooks", mode, dry_run, backup_root, home, report)
+            # Install ~/.claude/settings.json with $HOME/.claude/hooks/... paths
+            global_settings_raw = (_ASSETS_ROOT / "harnesses/claude-code/.claude/settings.json").read_text(encoding="utf-8")
+            global_settings_raw = global_settings_raw.replace(".claude/hooks/", "$HOME/.claude/hooks/")
+            gs_dst = home / ".claude/settings.json"
+            if not gs_dst.exists():
+                report["installed"].append(str(gs_dst))
+                if not dry_run:
+                    gs_dst.parent.mkdir(parents=True, exist_ok=True)
+                    gs_dst.write_text(global_settings_raw, encoding="utf-8")
+            elif mode == "merge":
+                try:
+                    merged_gs = _deep_merge_json(json.loads(gs_dst.read_text(encoding="utf-8")), json.loads(global_settings_raw))
+                    _backup_file(gs_dst, backup_root, home, dry_run, report["backed_up"])
+                    report["merged"].append(str(gs_dst))
+                    if not dry_run:
+                        gs_dst.write_text(json.dumps(merged_gs, indent=2) + "\n", encoding="utf-8")
+                except json.JSONDecodeError:
+                    report["skipped"].append(str(gs_dst))
+            elif mode == "overwrite":
+                _backup_file(gs_dst, backup_root, home, dry_run, report["backed_up"])
+                report["overwritten"].append(str(gs_dst))
+                if not dry_run:
+                    gs_dst.write_text(global_settings_raw, encoding="utf-8")
+            else:
+                report["skipped"].append(str(gs_dst))
         if "codex" in tools:
             _copy_item(_ASSETS_ROOT / "harnesses/codex/AGENTS.md", home / ".codex/AGENTS.md", mode, dry_run, backup_root, home, report)
 
@@ -317,6 +351,7 @@ def install_harness(
         if "claude-code" in tools:
             _copy_item(_ASSETS_ROOT / "harnesses/claude-code/CLAUDE.md", dest / "CLAUDE.md", mode, dry_run, backup_root, dest, report)
             _copy_item(_ASSETS_ROOT / "harnesses/claude-code/.claude", dest / ".claude", mode, dry_run, backup_root, dest, report)
+            _copy_item(_ASSETS_ROOT / "harnesses/antigravity/.agent/hooks", dest / ".claude/hooks", mode, dry_run, backup_root, dest, report)
         if "codex" in tools:
             _copy_item(_ASSETS_ROOT / "harnesses/codex/AGENTS.md", dest / "AGENTS.md", mode, dry_run, backup_root, dest, report)
             _copy_item(_ASSETS_ROOT / "harnesses/codex/codex_verify.sh", dest / "codex_verify.sh", mode, dry_run, backup_root, dest, report)
@@ -325,7 +360,20 @@ def install_harness(
         _copy_item(_ASSETS_ROOT / "harnesses/shared", dest / "harnesses/shared", mode, dry_run, backup_root, dest, report)
         _copy_item(_ASSETS_ROOT / "harnesses/templates", dest / "harnesses/templates", mode, dry_run, backup_root, dest, report)
 
+        if not dry_run and (dest / "config/harness.yaml").exists():
+            from agent_harness_kit.compiler import write_parity_manifest
+
+            mp = dest / "harnesses/compiled_manifest.json"
+            if not mp.exists() or mode == "overwrite":
+                write_parity_manifest(dest)
+
         if personal_override:
+            if "antigravity" in tools:
+                _write_generated_md(
+                    dest / "GEMINI.local.md",
+                    "# Personal Local Overrides (Gitignored)\n- Local developer overrides for Antigravity / Gemini CLI.\n",
+                    mode, dry_run, backup_root, dest, report,
+                )
             if "claude-code" in tools:
                 _write_generated_md(
                     dest / "CLAUDE.local.md",

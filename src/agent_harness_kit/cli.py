@@ -34,9 +34,11 @@ def main() -> None:
 
     p_comp = sub.add_parser("compile", help="Compile config/harness.yaml into synced GEMINI.md, CLAUDE.md, and AGENTS.md.")
     p_comp.add_argument("--repo", type=Path, default=Path("."))
+    p_comp.add_argument("--tool", choices=["antigravity", "claude-code", "codex", "all"], default="all")
 
     p_doc = sub.add_parser("doctor", help="Audit repository for v3.0 harness pillars and SHA-256 parity.")
     p_doc.add_argument("--repo", type=Path, default=Path("."))
+    p_doc.add_argument("--tool", choices=["antigravity", "claude-code", "codex", "all"], default="all")
 
     args = parser.parse_args()
     if args.command == "install":
@@ -56,10 +58,10 @@ def main() -> None:
         res = install_harness(tool=args.tool, target=args.target, mode="adopt")
         print(json.dumps(res, indent=2))
     elif args.command == "compile":
-        res = compile_repo_harness(args.repo.resolve())
+        res = compile_repo_harness(args.repo.resolve(), tool=args.tool)
         print(json.dumps(res, indent=2))
     elif args.command == "doctor":
-        res = run_doctor(args.repo.resolve())
+        res = run_doctor(args.repo.resolve(), tool=args.tool)
         print(json.dumps(res, indent=2))
         if not res["all_passed"]:
             raise SystemExit(1)

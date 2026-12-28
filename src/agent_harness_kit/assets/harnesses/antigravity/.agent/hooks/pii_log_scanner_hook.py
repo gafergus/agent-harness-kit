@@ -1,7 +1,8 @@
-"""Hook: Scan staged diffs or audit logs for unredacted PII / bank account leaks."""
+"""PostToolUse Hook: Scan written/edited files or CLI args for unredacted PII / bank account leaks."""
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -22,13 +23,32 @@ def scan_file(path: Path) -> list[str]:
     return hits
 
 
+def _paths_from_stdin() -> list[Path]:
+    if sys.stdin.isatty():
+        return []
+    raw = sys.stdin.read().strip()
+    if not raw:
+        return []
+    try:
+        payload = json.loads(raw)
+    except Exception:
+        return []
+    tool_input = payload.get("tool_input", {}) if isinstance(payload, dict) else {}
+    candidates = []
+    for key in ("file_path", "path", "TargetFile", "Path"):
+        val = tool_input.get(key)
+        if isinstance(val, str) and val:
+            candidates.append(Path(val))
+    return candidates
+
+
 if __name__ == "__main__":
+    targets = [Path(arg) for arg in sys.argv[1:]] or _paths_from_stdin()
     failed = False
-    for arg in sys.argv[1:]:
-        p = Path(arg)
+    for p in targets:
         if p.is_file():
             found = scan_file(p)
             if found:
-                print(f"[PII-HOOK-FAIL] {p}: found {len(found)} unredacted pattern(s)")
+                print(f"[PII-HOOK-FAIL] {p}: found {len(found)} unredacted pattern(s)", file=sys.stderr)
                 failed = True
-    sys.exit(1 if failed else 0)
+    sys.exit(2 if (failed and not sys.argv[1:]) else (1 if failed else 0))

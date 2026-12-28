@@ -4,17 +4,37 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
+
+ToolChoice = Literal["antigravity", "claude-code", "codex", "all"]
 
 
 def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
-def compile_repo_harness(repo_root: Path = Path(".")) -> dict[str, Any]:
+def write_parity_manifest(repo_root: Path = Path(".")) -> dict[str, Any]:
+    """Record SHA-256 parity manifest for config/harness.yaml and installed tool instruction files."""
+    spec_path = repo_root / "config/harness.yaml"
+    spec_hash = _sha256_text(spec_path.read_text(encoding="utf-8"))
+    compiled_files: dict[str, str] = {}
+    for rel in ("GEMINI.md", "CLAUDE.md", "AGENTS.md"):
+        p = repo_root / rel
+        if p.exists():
+            compiled_files[rel] = _sha256_text(p.read_text(encoding="utf-8"))
+    manifest = {"source_hash": spec_hash, "compiled_files": compiled_files}
+    mp = repo_root / "harnesses/compiled_manifest.json"
+    mp.parent.mkdir(parents=True, exist_ok=True)
+    mp.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def compile_repo_harness(repo_root: Path = Path("."), tool: ToolChoice = "all") -> dict[str, Any]:
     """Compile config/harness.yaml inside a target repo into synced GEMINI.md, CLAUDE.md, and AGENTS.md."""
     spec_path = repo_root / "config/harness.yaml"
     raw = spec_path.read_text(encoding="utf-8")
@@ -44,7 +64,7 @@ def compile_repo_harness(repo_root: Path = Path(".")) -> dict[str, Any]:
             f"{term_lines}\n\n"
             f"## Budgets & Tool Failure Taxonomy\n"
             f"- Max tool calls: `{b.get('max_tool_calls_per_task', 40)}` | Anti-doom-loop RCA after `{b.get('max_consecutive_test_failures_before_rca', 3)}` failures.\n"
-            f"- Tool statuses: `{', '.join(tfe.get('statuses', []))}` — {tfe.get('rule', '')}\n\n"
+            f"- Tool statuses: `{', '.join(tfe.get('statuses', []))}`: {tfe.get('rule', '')}\n\n"
             f"## Never Do\n{never_lines}\n\n"
             f"## Ask Before Acting & Approval Packets\n{ask_lines}\n"
             f"- Required fields: `{', '.join(ap.get('required_fields', []))}`\n\n"
@@ -55,12 +75,15 @@ def compile_repo_harness(repo_root: Path = Path(".")) -> dict[str, Any]:
             f"## Verification Gate\n```bash\n{verify_cmds}\n```\n"
         )
 
+    targets = [
+        ("antigravity", "GEMINI.md", "GEMINI.md: Production Agent Harness (Antigravity & Gemini CLI)"),
+        ("claude-code", "CLAUDE.md", "CLAUDE.md: Production Agent Harness (Claude Code)"),
+        ("codex", "AGENTS.md", "AGENTS.md: Production Agent Harness (OpenAI Codex)"),
+    ]
+    selected = [t for t in targets if tool == "all" or t[0] == tool]
+
     written: dict[str, str] = {}
-    for rel, title in [
-        ("GEMINI.md", "GEMINI.md — Production Agent Harness (Antigravity & Gemini CLI)"),
-        ("CLAUDE.md", "CLAUDE.md — Production Agent Harness (Claude Code)"),
-        ("AGENTS.md", "AGENTS.md — Production Agent Harness (OpenAI Codex)"),
-    ]:
+    for _, rel, title in selected:
         out = _render(title)
         p = repo_root / rel
         p.write_text(out, encoding="utf-8")
@@ -73,27 +96,78 @@ def compile_repo_harness(repo_root: Path = Path(".")) -> dict[str, Any]:
     return manifest
 
 
-def run_doctor(repo_root: Path = Path(".")) -> dict[str, Any]:
-    """Audit any repository for v3.0 harness completeness and SHA-256 semantic parity."""
-    checks = {
-        "config_harness_yaml": (repo_root / "config/harness.yaml").exists(),
-        "gemini_md": (repo_root / "GEMINI.md").exists(),
-        "claude_md": (repo_root / "CLAUDE.md").exists(),
-        "agents_md": (repo_root / "AGENTS.md").exists(),
-        "claude_settings_json": (repo_root / ".claude/settings.json").exists(),
-        "antigravity_mcp_config": (repo_root / "mcp_config.json").exists(),
-        "codex_verify_sh": (repo_root / "codex_verify.sh").exists(),
-        "template_contract_yaml": (repo_root / "harnesses/templates/CONTRACT.yaml").exists(),
-        "template_task_state_yaml": (repo_root / "harnesses/templates/TASK_STATE.yaml").exists(),
-        "template_handoff_package_yaml": (repo_root / "harnesses/templates/HANDOFF_PACKAGE.yaml").exists(),
-        "template_rejection_return_yaml": (repo_root / "harnesses/templates/REJECTION_RETURN.yaml").exists(),
+def _claude_hook_paths_exist(repo_root: Path) -> bool:
+    sp = repo_root / ".claude/settings.json"
+    if not sp.exists():
+        return False
+    try:
+        cfg = json.loads(sp.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    hooks_cfg = cfg.get("hooks", {})
+    if not isinstance(hooks_cfg, dict) or not hooks_cfg:
+        return False
+    for entries in hooks_cfg.values():
+        for entry in entries:
+            for h in entry.get("hooks", []):
+                cmd = str(h.get("command", ""))
+                m = re.search(r"(?:python3|bash)\s+([^\s]+)", cmd)
+                if m:
+                    rel_script = m.group(1)
+                    if not (repo_root / rel_script).is_file():
+                        return False
+    return True
+
+
+def _is_valid_json(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        json.loads(path.read_text(encoding="utf-8"))
+        return True
+    except json.JSONDecodeError:
+        return False
+
+
+def run_doctor(repo_root: Path = Path("."), tool: ToolChoice = "all") -> dict[str, Any]:
+    """Audit any repository for v3.0 harness completeness, valid hook paths, and SHA-256 semantic parity."""
+    tools = ["antigravity", "claude-code", "codex"] if tool == "all" else [tool]
+    checks: dict[str, bool] = {
+        "config_harness_yaml": (repo_root / "config/harness.yaml").is_file(),
+        "template_contract_yaml": (repo_root / "harnesses/templates/CONTRACT.yaml").is_file(),
+        "template_task_state_yaml": (repo_root / "harnesses/templates/TASK_STATE.yaml").is_file(),
+        "template_handoff_package_yaml": (repo_root / "harnesses/templates/HANDOFF_PACKAGE.yaml").is_file(),
+        "template_rejection_return_yaml": (repo_root / "harnesses/templates/REJECTION_RETURN.yaml").is_file(),
     }
+
+    if "antigravity" in tools:
+        checks["gemini_md"] = (repo_root / "GEMINI.md").is_file()
+        checks["antigravity_rules"] = (repo_root / ".agent/rules").is_dir()
+        checks["antigravity_skills"] = (repo_root / ".agent/skills").is_dir()
+        checks["antigravity_hooks"] = (repo_root / ".agent/hooks/destructive_and_holdout_guard.py").is_file()
+        checks["antigravity_mcp_config"] = _is_valid_json(repo_root / "mcp_config.json")
+
+    if "claude-code" in tools:
+        checks["claude_md"] = (repo_root / "CLAUDE.md").is_file()
+        checks["claude_settings_json"] = _is_valid_json(repo_root / ".claude/settings.json")
+        checks["claude_agents_dir"] = (repo_root / ".claude/agents").is_dir()
+        checks["claude_commands_dir"] = (repo_root / ".claude/commands").is_dir()
+        checks["claude_hook_scripts_resolved"] = _claude_hook_paths_exist(repo_root)
+
+    if "codex" in tools:
+        checks["agents_md"] = (repo_root / "AGENTS.md").is_file()
+        cv = repo_root / "codex_verify.sh"
+        sp_sh = repo_root / "start_problem.sh"
+        checks["codex_verify_sh_executable"] = cv.is_file() and os.access(cv, os.X_OK)
+        checks["codex_start_problem_sh_executable"] = sp_sh.is_file() and os.access(sp_sh, os.X_OK)
+
     parity_ok = False
     mp = repo_root / "harnesses/compiled_manifest.json"
     sp = repo_root / "config/harness.yaml"
-    if mp.exists() and sp.exists():
+    if mp.is_file() and sp.is_file():
         manifest = json.loads(mp.read_text(encoding="utf-8"))
         parity_ok = manifest.get("source_hash") == _sha256_text(sp.read_text(encoding="utf-8"))
     checks["semantic_parity"] = parity_ok
+
     passed = sum(1 for v in checks.values() if v)
-    return {"all_passed": passed == len(checks), "passed": passed, "total": len(checks), "checks": checks}
+    return {"tool": tool, "all_passed": passed == len(checks), "passed": passed, "total": len(checks), "checks": checks}
